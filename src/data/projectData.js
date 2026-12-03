@@ -1,7 +1,7 @@
 /**
  * Projects now come from the API, baked into this bundle at build time by
- * scripts/fetch-projects.mjs. Nothing here is edited by hand any more — add a
- * project in the dashboard and the deploy hook rebuilds the site.
+ * scripts/fetch-projects.mjs. Add a project in the dashboard and the deploy hook
+ * rebuilds the site (or, for one kept in the repo, in projects.local.json).
  *
  * Two shape changes from the old hardcoded array:
  *
@@ -11,7 +11,19 @@
  *    edit in the first place.
  *  - liveUrl is null when there is no public site, where it used to be "#".
  */
-import generated from "./projects.generated.json";
+import fromApi from "./projects.generated.json";
+import local from "./projects.local.json";
+
+/* projects.local.json holds projects written straight into this repo instead of
+   the dashboard. The build re-downloads projects.generated.json from the API,
+   so they live in their own file. A local project is skipped once the
+   dashboard has one with the same English title, so adding it there later
+   never shows it twice. */
+const apiTitles = new Set(fromApi.map((p) => p.title_en.trim().toLowerCase()));
+const generated = [
+  ...fromApi,
+  ...local.filter((p) => !apiTitles.has(p.title_en.trim().toLowerCase())),
+].sort((a, b) => a.sort_order - b.sort_order || a.id - b.id);
 
 const byCategory = (cat) => generated.filter((p) => p.category === cat);
 
