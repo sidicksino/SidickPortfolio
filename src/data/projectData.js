@@ -27,6 +27,15 @@ const generated = [
 
 const byCategory = (cat) => generated.filter((p) => p.category === cat);
 
+/* Projects whose "Code" link is hidden on the site, by English title (case
+   ignored). The repo URL stays saved in the dashboard: delete a line here to
+   show the link again. */
+const HIDE_CODE_LINK = new Set([
+  "sino ai",
+  "sinocoffee",
+  "sino edge",
+]);
+
 /** Normalises one API row into the shape the components read. */
 const shape = (p) => ({
   id: p.id,
@@ -38,7 +47,7 @@ const shape = (p) => ({
   technologies: p.technologies ?? [],
   image: p.image_url || "",
   liveUrl: p.live_url || "",
-  githubUrl: p.github_url || "",
+  githubUrl: HIDE_CODE_LINK.has(p.title_en.trim().toLowerCase()) ? "" : p.github_url || "",
   featured: Boolean(p.featured),
   featuredOrder: p.featured_order ?? 0,
 });
